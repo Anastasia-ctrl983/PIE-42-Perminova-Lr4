@@ -1,0 +1,426 @@
+import java.util.*;
+class TreeNode {
+    int data;
+    TreeNode left;
+    TreeNode right;
+
+    public TreeNode(int data) {
+        this.data = data;
+        this.left = null;
+        this.right = null;
+    }
+}
+
+// 1. Базовое бинарное дерево с обходами
+class BinaryTree {
+    TreeNode root;
+
+    public BinaryTree() {
+        root = null;
+    }
+
+    public void preOrder(TreeNode node) {
+        if (node == null) return;
+
+        System.out.print(node.data + " ");
+        preOrder(node.left);
+        preOrder(node.right);
+    }
+
+    public void inOrder(TreeNode node) {
+        if (node == null) return;
+
+        inOrder(node.left);
+        System.out.print(node.data + " ");
+        inOrder(node.right);
+    }
+
+    public void postOrder(TreeNode node) {
+        if (node == null) return;
+
+        postOrder(node.left);
+        postOrder(node.right);
+        System.out.print(node.data + " ");
+    }
+
+    public void levelOrder() {
+        if (root == null) return;
+
+        Queue<TreeNode> queue = new LinkedList<>();
+        queue.add(root);
+
+        System.out.print("Level Order: ");
+        while (!queue.isEmpty()) {
+            TreeNode current = queue.poll();
+            System.out.print(current.data + " ");
+
+            if (current.left != null) queue.add(current.left);
+            if (current.right != null) queue.add(current.right);
+        }
+        System.out.println();
+    }
+
+    public int height(TreeNode node) {
+        if (node == null) return 0;
+
+        int leftHeight = height(node.left);
+        int rightHeight = height(node.right);
+
+        return Math.max(leftHeight, rightHeight) + 1;
+    }
+
+    public void insert(int data) {
+        if (root == null) {
+            root = new TreeNode(data);
+            return;
+        }
+
+        Queue<TreeNode> queue = new LinkedList<>();
+        queue.add(root);
+
+        while (!queue.isEmpty()) {
+            TreeNode current = queue.poll();
+
+            if (current.left == null) {
+                current.left = new TreeNode(data);
+                return;
+            } else {
+                queue.add(current.left);
+            }
+
+            if (current.right == null) {
+                current.right = new TreeNode(data);
+                return;
+            } else {
+                queue.add(current.right);
+            }
+        }
+    }
+}
+
+// 2. Полное бинарное дерево
+class FullBinaryTree {
+    TreeNode root;
+
+    public FullBinaryTree() {
+        root = null;
+    }
+
+    public void createFullTree() {
+        root = new TreeNode(1);
+        root.left = new TreeNode(2);
+        root.right = new TreeNode(3);
+        root.left.left = new TreeNode(4);
+        root.left.right = new TreeNode(5);
+        root.right.left = new TreeNode(6);
+        root.right.right = new TreeNode(7);
+    }
+
+    public boolean isFull(TreeNode node) {
+        if (node == null) return true;
+
+        if (node.left == null && node.right == null) return true;
+
+        if (node.left != null && node.right != null) {
+            return isFull(node.left) && isFull(node.right);
+        }
+
+        return false;
+    }
+
+    public void displayPreOrder(TreeNode node) {
+        if (node == null) return;
+        System.out.print(node.data + " ");
+        displayPreOrder(node.left);
+        displayPreOrder(node.right);
+    }
+}
+
+// 3. Бинарное дерево поиска (BST)
+class BinarySearchTree {
+    TreeNode root;
+
+    public BinarySearchTree() {
+        root = null;
+    }
+
+    public void insert(int data) {
+        root = insertRec(root, data);
+    }
+
+    private TreeNode insertRec(TreeNode node, int data) {
+        if (node == null) {
+            return new TreeNode(data);
+        }
+
+        if (data < node.data) {
+            node.left = insertRec(node.left, data);
+        } else if (data > node.data) {
+            node.right = insertRec(node.right, data);
+        }
+
+        return node;
+    }
+
+    public void buildFromArray(int[] arr) {
+        for (int num : arr) {
+            insert(num);
+        }
+    }
+
+    public void inOrder(TreeNode node) {
+        if (node == null) return;
+        inOrder(node.left);
+        System.out.print(node.data + " ");
+        inOrder(node.right);
+    }
+
+    public boolean search(int data) {
+        return searchRec(root, data);
+    }
+
+    private boolean searchRec(TreeNode node, int data) {
+        if (node == null) return false;
+        if (node.data == data) return true;
+
+        if (data < node.data) return searchRec(node.left, data);
+        else return searchRec(node.right, data);
+    }
+}
+
+// 4. Сбалансированное дерево
+class BalancedTree {
+    TreeNode root;
+
+    public BalancedTree() {
+        root = null;
+    }
+
+    public void buildFromSortedArray(int[] arr) {
+        Arrays.sort(arr); // Сортируем массив
+        root = buildBalanced(arr, 0, arr.length - 1);
+    }
+
+    private TreeNode buildBalanced(int[] arr, int start, int end) {
+        if (start > end) return null;
+
+        int mid = (start + end) / 2;
+        TreeNode node = new TreeNode(arr[mid]);
+
+        node.left = buildBalanced(arr, start, mid - 1);
+        node.right = buildBalanced(arr, mid + 1, end);
+
+        return node;
+    }
+
+    public boolean isBalanced(TreeNode node) {
+        if (node == null) return true;
+
+        int leftHeight = height(node.left);
+        int rightHeight = height(node.right);
+
+        if (Math.abs(leftHeight - rightHeight) <= 1
+                && isBalanced(node.left)
+                && isBalanced(node.right)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    private int height(TreeNode node) {
+        if (node == null) return 0;
+        return Math.max(height(node.left), height(node.right)) + 1;
+    }
+
+    public void inOrder(TreeNode node) {
+        if (node == null) return;
+        inOrder(node.left);
+        System.out.print(node.data + " ");
+        inOrder(node.right);
+    }
+}
+
+// 5. Бинарное дерево с вставкой по уровням
+class LevelOrderTree {
+    TreeNode root;
+
+    public LevelOrderTree() {
+        root = null;
+    }
+
+    public void insert(int data) {
+        TreeNode newNode = new TreeNode(data);
+
+        if (root == null) {
+            root = newNode;
+            return;
+        }
+
+        Queue<TreeNode> queue = new LinkedList<>();
+        queue.add(root);
+
+        while (!queue.isEmpty()) {
+            TreeNode current = queue.poll();
+
+            if (current.left == null) {
+                current.left = newNode;
+                return;
+            } else {
+                queue.add(current.left);
+            }
+
+            if (current.right == null) {
+                current.right = newNode;
+                return;
+            } else {
+                queue.add(current.right);
+            }
+        }
+    }
+
+    public void delete(int key) {
+        if (root == null) return;
+
+        TreeNode nodeToDelete = null;
+        TreeNode deepestNode = null;
+        TreeNode parentOfDeepest = null;
+
+        if (root.data == key && root.left == null && root.right == null) {
+            root = null;
+            return;
+        }
+
+        Queue<TreeNode> queue = new LinkedList<>();
+        queue.add(root);
+
+        while (!queue.isEmpty()) {
+            deepestNode = queue.poll();
+
+            if (deepestNode.data == key) {
+                nodeToDelete = deepestNode;
+            }
+
+            if (deepestNode.left != null) {
+                parentOfDeepest = deepestNode;
+                queue.add(deepestNode.left);
+            }
+
+            if (deepestNode.right != null) {
+                parentOfDeepest = deepestNode;
+                queue.add(deepestNode.right);
+            }
+        }
+
+        if (nodeToDelete != null && deepestNode != null) {
+            nodeToDelete.data = deepestNode.data;
+
+            if (parentOfDeepest.right == deepestNode) {
+                parentOfDeepest.right = null;
+            } else {
+                parentOfDeepest.left = null;
+            }
+        }
+    }
+
+    public void levelOrder() {
+        if (root == null) return;
+
+        Queue<TreeNode> queue = new LinkedList<>();
+        queue.add(root);
+
+        System.out.print("Level Order: ");
+        while (!queue.isEmpty()) {
+            TreeNode current = queue.poll();
+            System.out.print(current.data + " ");
+
+            if (current.left != null) queue.add(current.left);
+            if (current.right != null) queue.add(current.right);
+        }
+        System.out.println();
+    }
+}
+
+public class BinaryTreesLab {
+    public static void main(String[] args) {
+        System.out.println("=== ЛАБОРАТОРНАЯ РАБОТА №5: БИНАРНЫЕ ДЕРЕВЬЯ ===\n");
+
+        // 1. Базовые методы обхода дерева
+        System.out.println("1. БАЗОВЫЕ МЕТОДЫ ОБХОДА ДЕРЕВА:");
+        BinaryTree tree1 = new BinaryTree();
+        tree1.insert(1);
+        tree1.insert(2);
+        tree1.insert(3);
+        tree1.insert(4);
+        tree1.insert(5);
+
+        System.out.print("PreOrder: ");
+        tree1.preOrder(tree1.root);
+        System.out.println();
+
+        System.out.print("InOrder: ");
+        tree1.inOrder(tree1.root);
+        System.out.println();
+
+        System.out.print("PostOrder: ");
+        tree1.postOrder(tree1.root);
+        System.out.println();
+
+        tree1.levelOrder();
+        System.out.println("Высота дерева: " + tree1.height(tree1.root));
+
+        // 2. Полное бинарное дерево
+        System.out.println("\n2. ПОЛНОЕ БИНАРНОЕ ДЕРЕВО:");
+        FullBinaryTree fullTree = new FullBinaryTree();
+        fullTree.createFullTree();
+
+        System.out.print("Полное дерево (PreOrder): ");
+        fullTree.displayPreOrder(fullTree.root);
+        System.out.println();
+
+        System.out.println("Является ли полным: " + fullTree.isFull(fullTree.root));
+
+        // 3. Бинарное дерево поиска
+        System.out.println("\n3. БИНАРНОЕ ДЕРЕВО ПОИСКА:");
+        BinarySearchTree bst = new BinarySearchTree();
+        int[] bstArray = {50, 30, 70, 20, 40, 60, 80};
+        bst.buildFromArray(bstArray);
+
+        System.out.print("BST (InOrder - отсортировано): ");
+        bst.inOrder(bst.root);
+        System.out.println();
+
+        System.out.println("Поиск 40: " + bst.search(40));
+        System.out.println("Поиск 90: " + bst.search(90));
+
+        // 4. Сбалансированное дерево
+        System.out.println("\n4. СБАЛАНСИРОВАННОЕ ДЕРЕВО:");
+        BalancedTree balancedTree = new BalancedTree();
+        int[] sortedArray = {10, 20, 30, 40, 50, 60, 70};
+        balancedTree.buildFromSortedArray(sortedArray);
+
+        System.out.print("Сбалансированное дерево (InOrder): ");
+        balancedTree.inOrder(balancedTree.root);
+        System.out.println();
+
+        System.out.println("Является ли сбалансированным: " + balancedTree.isBalanced(balancedTree.root));
+
+        // 5. Дерево с вставкой по уровням
+        System.out.println("\n5. ДЕРЕВО С ВСТАВКОЙ ПО УРОВНЯМ:");
+        LevelOrderTree levelTree = new LevelOrderTree();
+        levelTree.insert(10);
+        levelTree.insert(20);
+        levelTree.insert(30);
+        levelTree.insert(40);
+        levelTree.insert(50);
+
+        System.out.println("После вставки:");
+        levelTree.levelOrder();
+
+        System.out.println("Удаляем 30:");
+        levelTree.delete(30);
+        levelTree.levelOrder();
+
+        System.out.println("\n=== ТЕСТИРОВАНИЕ ЗАВЕРШЕНО ===");
+    }
+}
